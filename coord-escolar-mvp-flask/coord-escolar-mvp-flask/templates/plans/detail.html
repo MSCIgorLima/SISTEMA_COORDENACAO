@@ -1,0 +1,66 @@
+{% raw %}{% extends 'base.html' %}
+{% block content %}
+<h3>{{ plano.titulo }}</h3>
+<p class="text-muted">{{ plano.turma.nome }} • {{ plano.disciplina.nome }} • {{ plano.data_inicio.strftime('%d/%m/%Y') }} - {{ plano.data_fim.strftime('%d/%m/%Y') }}</p>
+<p>
+  Status: <span class="badge bg-secondary">{{ plano.status }}</span>
+  {% if current_user.id == plano.professor_id and plano.status in ['rascunho', 'reprovado'] %}
+    <form class="d-inline" method="post" action="{{ url_for('plans_submit', pid=plano.id) }}">
+      <button class="btn btn-sm btn-primary ms-2" type="submit">Enviar para revisão</button>
+    </form>
+  {% endif %}
+  {% if current_user.role in ['coordenador', 'diretor'] and plano.status=='enviado' %}
+    <form class="d-inline" method="post" action="{{ url_for('plans_approve', pid=plano.id) }}">
+      <button class="btn btn-sm btn-success ms-2" type="submit">Aprovar</button>
+    </form>
+    <form class="d-inline" method="post" action="{{ url_for('plans_reject', pid=plano.id) }}">
+      <input class="form-control d-inline w-auto" type="text" name="comentario" placeholder="Comentário"/>
+      <button class="btn btn-sm btn-outline-danger ms-2" type="submit">Reprovar</button>
+    </form>
+  {% endif %}
+  {% if current_user.id == plano.professor_id and plano.status in ['rascunho','reprovado'] %}
+    <a class="btn btn-sm btn-outline-secondary ms-2" href="{{ url_for('plans_edit', pid=plano.id) }}">Editar</a>
+  {% endif %}
+</p>
+<div class="row">
+  <div class="col-md-8">
+    <h5>Objetivos</h5>
+    <p>{{ plano.objetivos or '-' }}</p>
+    <h5>Habilidades (BNCC)</h5>
+    <p>{{ plano.habilidades_bncc or '-' }}</p>
+    <h5>Metodologia</h5>
+    <p>{{ plano.metodologia or '-' }}</p>
+    <h5>Recursos</h5>
+    <p>{{ plano.recursos or '-' }}</p>
+    <h5>Avaliação</h5>
+    <p>{{ plano.avaliacao or '-' }}</p>
+
+    <h5>Anexos</h5>
+    <ul>
+      {% for fname in anexos %}
+        <li><a href="{{ url_for('uploaded_file', filename=fname) }}" target="_blank">{{ fname }}</a></li>
+      {% else %}
+        <li class="text-muted">Nenhum anexo</li>
+      {% endfor %}
+    </ul>
+
+    <h5>Comentários</h5>
+    <ul class="list-group mb-3">
+      {% for c in plano.comentarios|sort(attribute='criado_em', reverse=True) %}
+      <li class="list-group-item">
+        <strong>{{ c.autor.name }}</strong> <span class="text-muted">{{ c.criado_em.strftime('%d/%m/%Y %H:%M') }}</span>
+        <div>{{ c.texto }}</div>
+      </li>
+      {% else %}
+      <li class="list-group-item text-muted">Sem comentários</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('plans_comment', pid=plano.id) }}">
+      <div class="input-group">
+        <input class="form-control" type="text" name="texto" placeholder="Escreva um comentário...">
+        <button class="btn btn-outline-primary" type="submit">Enviar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}{% endraw %}

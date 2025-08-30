@@ -1,0 +1,25 @@
+{% raw %}{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Últimos Planos</h3>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Título</th><th>Turma</th><th>Disciplina</th><th>Período</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in planos %}
+    <tr>
+      <td>{{ p.titulo }}</td>
+      <td>{{ p.turma.nome }}</td>
+      <td>{{ p.disciplina.nome }}</td>
+      <td>{{ p.data_inicio.strftime('%d/%m/%Y') }} - {{ p.data_fim.strftime('%d/%m/%Y') }}</td>
+      <td><span class="badge bg-secondary">{{ p.status }}</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('plans_detail', pid=p.id) }}">Abrir</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">Nenhum plano encontrado.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}{% endraw %}

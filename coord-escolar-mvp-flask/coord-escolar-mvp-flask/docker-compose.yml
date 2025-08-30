@@ -1,0 +1,16 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change-me}
+      - ENABLE_EASY_AUTH=${ENABLE_EASY_AUTH:-0}
+      - COORD_GROUP_ID=${COORD_GROUP_ID:-}
+      - DIR_GROUP_ID=${DIR_GROUP_ID:-}
+    volumes:
+      - uploads:/app/uploads
+    restart: unless-stopped
+volumes:
+  uploads:

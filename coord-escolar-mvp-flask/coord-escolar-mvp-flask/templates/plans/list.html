@@ -1,0 +1,26 @@
+{% raw %}{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h3>Planos de Aula</h3>
+  <a class="btn btn-primary" href="{{ url_for('plans_new') }}">Novo Plano</a>
+</div>
+<table class="table mt-3">
+  <thead>
+    <tr><th>Título</th><th>Professor</th><th>Turma</th><th>Disciplina</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in planos %}
+    <tr>
+      <td>{{ p.titulo }}</td>
+      <td>{{ p.professor.name }}</td>
+      <td>{{ p.turma.nome }}</td>
+      <td>{{ p.disciplina.nome }}</td>
+      <td><span class="badge bg-secondary">{{ p.status }}</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('plans_detail', pid=p.id) }}">Abrir</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">Sem dados.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}{% endraw %}
